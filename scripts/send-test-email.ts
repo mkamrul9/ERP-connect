@@ -33,7 +33,7 @@ async function testEmail() {
     console.log('Task creation response:', taskRes.status, taskResult);
     
     if (taskRes.ok) {
-      console.log('✅ Test task created on live app! Brevo should be sending the email to kamrulmdislam19@gmail.com right now.');
+      console.log('✅ Test task created on live app! Brevo should be sending the email to the assigned member right now.');
     } else {
       console.log('❌ Failed to create task on live app.');
     }
