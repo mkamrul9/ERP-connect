@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 scratch_ts/
+scripts/archive/scratch-typescript/
+scripts/archive/source-rewrites/
+.artifacts/
 
 # Build output
 .next/
@@ -20,6 +23,8 @@ erp.db-wal
 public/sw.js
 public/sw.js.map
 public/workbox-*.js
+public/fallback-*.js
+public/swe-worker-*.js
 
 # OS / editor
 .DS_Store

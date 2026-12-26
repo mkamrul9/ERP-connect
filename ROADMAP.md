@@ -33,7 +33,7 @@
 ### Demo Script for Boss
 1. Open `http://localhost:3000`
 2. Type: `"Good morning! I just arrived at the office"` → Bot logs IN to DB
-3. Run `npx tsx check-db.ts` → Show boss the database record
+3. Run `npx tsx scripts/inspect-database.ts` → Inspect the database record
 4. Explain: *"This is Phase 0. Every subsequent phase adds one more requirement from your list."*
 
 ---

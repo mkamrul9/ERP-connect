@@ -17,28 +17,128 @@
 
 ## Overview
 
-**ERP-connect** is a modern, multi-tenant internal operations platform for small and medium businesses. It replaces a collection of disjointed tools with a single, role-based web application covering HR, attendance, finance, tender management, CRM, inventory, and more.
+**ERP-connect** is one workspace for a small or medium company's daily work: tasks,
+attendance, customers, invoices, expenses, tenders, meetings, equipment and renewals.
+It runs on a computer, tablet or phone, and includes an AI assistant that runs on your
+own hardware.
 
-**Architecture:** A Next.js frontend communicates exclusively with an Express/TypeScript backend via REST APIs. The same backend can power future mobile or desktop clients without changes.
-
-> **Notification channel:** Email only, via [Brevo](https://www.brevo.com/). No Telegram or WhatsApp integrations.
+Email (through [Brevo](https://www.brevo.com/)) is the only outside service, and it is optional.
 
 ---
 
 ## Modules
 
-| Module | Description |
+| Module | What it does |
 |---|---|
-| **Daily Tasks** | Task tracking with Red / Orange / Green priority, deadlines, auto-status calculations, and per-assignee filtering. |
-| **HR & Attendance** | 1-click Check-In/Out, monthly calendar view, late detection, leave requests with Admin approval flow. |
-| **Accounts & Finance** | Expense tracking with category budgets, monthly P&L summaries, and payment method breakdown. |
-| **Tender Management** | Government and private tender pipeline (UPCOMING → SUBMITTED → WON / LOST) with deadline reminders. |
-| **Meetings** | Schedule external meetings with configurable email reminders (days / hours / minutes before). |
-| **Credentials Vault** | Store software licenses, API keys, and credentials with expiry-based email reminders. |
-| **CRM** | Client pipeline, contact history, and relationship tracking. |
-| **Inventory** | Hardware and software asset tracking. |
-| **Automations** | Custom trigger-action workflow rules that automate tasks and system events. |
-| **In-App Notifications** | Real-time bell with unread badge, scoped per role. |
+| **Overview** | Check in and out, see what needs attention today, ask the assistant |
+| **Assistant** | Answers questions about company records and prepares new ones for you to confirm |
+| **Tasks** | Assign work with priority, deadline and reminders; quick add; overdue view |
+| **People** | Attendance by day and month, time-off requests and approval, optional laptop check-in |
+| **Customers** | Contacts, relationship status and opportunity value |
+| **Invoices** | Quotes and invoices with tax and discount, part payments, print or save as PDF |
+| **Expenses** | Monthly spending by category and department, with insights and CSV export |
+| **Meetings / Tenders** | Schedules, deadlines, status and reminders |
+| **Inventory** | Equipment, who holds it and its condition |
+| **Access & renewals** | Services, usernames and expiry reminders |
+| **Workflows** | "When a tender is won, create a task": rules that run by themselves |
+| **Settings** | Company details, currency, time zone, weekend, tax, team, email, assistant, backup |
+
+Employees see Overview, Assistant, Tasks and their own People page. Everything else is
+for administrators, and the server enforces that as well as the menu.
+
+This is not a payroll, general-ledger or stock-movement system.
+
+---
+
+## Getting started
+
+Needs [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+git clone https://github.com/mkamrul9/ERP-connect.git
+cd ERP-connect
+npm install
+npm run build
+npm start
+```
+
+Open **http://localhost:3000**. On an empty database the first page asks for the company
+name, currency, time zone and the first administrator. Then add people in
+**Settings → Team**; each person chooses their own password at first sign-in.
+
+For development, `npm run dev` also creates demo accounts, shown on the sign-in page.
+To fill a disposable workspace with sample records:
+
+```bash
+npx tsx scripts/seed-demo-records.ts
+```
+
+### Connect the assistant
+
+1. Install [Ollama](https://ollama.com/download) on the computer that runs ERP-connect.
+2. Open **Settings → Assistant** and download a model. The page suggests one.
+3. Ask something, for example "Who still owes us money?".
+
+The assistant only sees what the signed-in person may see. It never saves anything by
+itself: each new record appears as a card with **Confirm** and **Dismiss**.
+
+Questions about records ("Who still owes us money?") are answered by ERP-connect directly, so
+they are immediate and the figures match the pages. The model is used to understand requests,
+prepare new records and write text such as a payment reminder. Dates and times are read from
+your own words. On a laptop without a graphics card, `qwen3:1.7b` takes about 5–12 seconds for
+these, and 20–30 seconds the first time. `qwen3:4b` writes better but needs about 6 GB of free
+memory. Always read a drafted message before sending it. Record answers are in English.
+
+### Use it on a phone
+
+ERP-connect is an installable web app. Open its address on the phone, then choose
+**Install app** (Android) or **Share → Add to Home Screen** (iPhone). Phones only allow
+installation from an **https** address. Company records are not kept on the phone, so
+it needs a connection to work.
+
+---
+
+## Environment variables
+
+All are optional.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `3000` | HTTP port |
+| `SQLITE_DB_PATH` | `./erp.db` | SQLite file. Put it on a persistent disk when hosting |
+| `DATABASE_URL` | *(none)* | Uses PostgreSQL instead of SQLite |
+| `JWT_SECRET` | *(created and stored in the database)* | Signs sessions. Changing it signs everyone out |
+| `DEMO_MODE` | on in development, off in production | Demo accounts and sign-in shortcuts |
+| `TRUST_PROXY` | `1` on Render, otherwise off | Set to the number of reverse proxies in front of the app |
+| `PUBLIC_URL` | *(from the request)* | Address used by the laptop check-in script |
+| `OLLAMA_URL`, `OLLAMA_MODEL` | *(Settings → Assistant)* | Fixes the assistant's address or model |
+| `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` | *(Settings → Email)* | Fixes the email settings |
+
+---
+
+## Before giving it to a company
+
+- Use https, and keep `DEMO_MODE` off.
+- Replace any default passwords. The app asks for a new one if an old default is used.
+- Set the sender address and Brevo key in **Settings → Email**, then send a test email.
+- Download a backup from **Settings → Backup** regularly, and copy the database file itself:
+  the download is for keeping and reading, there is no restore button.
+- PostgreSQL has its own code path that the automated tests do not cover. Test it with a
+  copy of your data before relying on it.
+- Run one installation per company. Company settings are shared by a whole installation.
+
+---
+
+## Checks
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+Tests use temporary SQLite databases, a stand-in email service and a stand-in AI server.
+They never touch `erp.db` or send email.
 
 ---
 
@@ -54,60 +154,10 @@
 ### Backend
 - **Server**: Express 5
 - **Language**: TypeScript (run via `tsx`)
-- **Auth**: JWT + `bcryptjs`
-- **Database**: SQLite (dev) / PostgreSQL (production) — dual-mode, same query API
+- **Auth**: JWT in an HttpOnly cookie + `bcryptjs`
+- **Database**: SQLite by default, PostgreSQL optional; same query API
 - **Email**: Brevo Transactional API
-
----
-
-## Getting Started
-
-### Prerequisites
-- **Node.js** v20+
-- **npm**
-
-### Install
-
-```bash
-git clone https://github.com/mkamrul9/ERP-connect.git
-cd ERP-connect
-npm install
-```
-
-### Seed Demo Data
-
-```bash
-node scripts/seed_dummy_data.cjs
-```
-
-### Run
-
-```bash
-npm run dev
-```
-
-App starts at **http://localhost:3000**
-
-**Default login credentials:**
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@erp.com` | `admin123` |
-| Employee | `employee@erp.com` | `emp123` |
-
----
-
-## Environment Variables
-
-All variables are optional — the app runs with zero configuration for local development.
-
-| Variable | Default | Description |
-|---|---|---|
-| `DATABASE_URL` | *(SQLite)* | PostgreSQL connection string. If absent, SQLite is used automatically. |
-| `JWT_SECRET` | *(built-in fallback)* | JWT signing secret. Always set a strong value in production. |
-| `BREVO_API_KEY` | *(set via UI)* | Brevo API key. Can also be entered from Admin → Settings → Email without a restart. |
-| `SQLITE_DB_PATH` | `./erp.db` | Custom SQLite path (e.g. `/data/erp.db` for Render persistent disk). |
-| `PORT` | `3000` | HTTP port. |
+- **Assistant**: Ollama, on your own machine
 
 ---
 
@@ -115,30 +165,27 @@ All variables are optional — the app runs with zero configuration for local de
 
 ```
 ERP-connect/
-├── app/                        # Next.js App Router
-│   ├── components/             # Shared UI (Sidebar, Topbar)
-│   ├── context/                # React context providers
-│   ├── dashboard/              # Daily Tasks
-│   ├── hr/                     # HR & Attendance
-│   ├── accounts/               # Finance & Expenses
-│   ├── tenders/                # Tender Management
-│   ├── meetings/               # Meetings
-│   ├── credentials/            # Credentials Vault
-│   ├── crm/                    # CRM
-│   ├── inventory/              # Inventory
-│   ├── automations/            # Workflow Automations
-│   ├── admin/                  # Admin panel
-│   ├── chat/                   # Internal chat
-│   ├── login/                  # Auth page
-│   ├── globals.css             # Design system (CSS variables)
-│   └── layout.tsx              # Root layout
+├── app/                        # Next.js route adapters, metadata, root layout
 ├── src/
-│   ├── backend.ts              # All Express API routes, auth, cron
-│   ├── brevo.ts                # Email client & reminder scheduler
-│   └── db.ts                   # DB abstraction (SQLite + PostgreSQL)
-├── scripts/
-│   ├── seed_dummy_data.cjs     # Demo data seeder
-│   └── seed_credentials.cjs   # Credentials demo seeder
+│   ├── features/               # Business pages, forms, models, helpers
+│   ├── components/             # Shared layout, dialogs, tables, saved views
+│   ├── providers/              # Authentication, theme, display preferences
+│   ├── config/                 # Navigation definitions
+│   ├── hooks/                  # Shared interaction hooks
+│   ├── lib/                    # HTTP and CSV helpers
+│   ├── shared/                 # Client/server contracts
+│   ├── styles/                 # Base, workspace, readability and shell styles
+│   └── server/
+│       ├── create-api-app.ts   # API composition and startup
+│       ├── routes/             # Domain-specific Express routes
+│       ├── middleware/         # Authentication and role checks
+│       ├── database/           # DB access, tenant scope, migrations
+│       ├── services/           # Email, reminders, workflows, assistant
+│       └── lib/                # Server date and network helpers
+├── tests/                      # Isolated integration and unit checks
+├── scripts/                    # Named inspection and demo-data tools
+│   └── archive/                # Historical experiments, never app runtime
+├── docs/                       # Maintainer documentation
 ├── public/                     # Static assets
 ├── server.ts                   # Entry point (Next.js + Express hybrid)
 ├── render.yaml                 # Render one-click deploy config
@@ -146,6 +193,9 @@ ERP-connect/
 ├── tsconfig.json
 └── package.json
 ```
+
+See [architecture and conventions](docs/architecture.md) for module boundaries,
+file naming, route compatibility, and extension guidance.
 
 ---
 
@@ -155,10 +205,11 @@ The repo includes [`render.yaml`](./render.yaml) for one-click deployment.
 
 1. Push to GitHub
 2. On [Render](https://render.com) → **New → Web Service** → connect repo
-3. Render auto-detects `render.yaml` — no manual config needed
-4. **Zero environment variables required** — `JWT_SECRET` is auto-generated, SQLite disk is pre-configured
+3. Render reads `render.yaml`. The database needs a persistent disk, which Render only offers on paid plans, so choose one
+4. Open the new address and complete the first-run setup straight away: whoever opens it first creates the administrator
 
-After the first deploy, go to **Admin → Settings → Email** to enter your Brevo API key — no redeploy needed.
+Enter the Brevo key in **Settings → Email**; no redeploy is needed. A hosted copy cannot reach Ollama
+on your own computer unless you point `OLLAMA_URL` at a machine it can reach.
 
 ---
 

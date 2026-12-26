@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "erp-preview",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set SQLITE_DB_PATH=.artifacts/preview/fresh.db&& set DEMO_MODE=false&& set PORT=3100&& npm run dev"
+      ],
+      "port": 3100
+    },
+    {
+      "name": "erp-production",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set SQLITE_DB_PATH=.artifacts/preview/fresh.db&& set PORT=3177&& npm start"
+      ],
+      "port": 3177
+    }
+  ]
+}

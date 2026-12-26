@@ -1,25 +1,18 @@
-import type { MetadataRoute } from 'next'
-
+import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
+  const icons = [192, 512].flatMap(size => (['any', 'maskable'] as const).map(purpose => ({ src: `/icon-${size}x${size}.png`, sizes: `${size}x${size}`, type: 'image/png', purpose })));
   return {
+    id: '/',
     name: 'ERP-connect',
     short_name: 'ERP-connect',
-    description: 'ERP-connect — Modern Enterprise Resource Planning Platform',
+    description: 'Tasks, people, customers, invoices and expenses for your company.',
     start_url: '/',
+    scope: '/',
     display: 'standalone',
-    background_color: 'var(--bg)',
-    theme_color: '#6366f1',
-    icons: [
-      {
-        src: '/icon-192x192.png',
-        sizes: '192x192',
-        type: 'image/png',
-      },
-      {
-        src: '/icon-512x512.png',
-        sizes: '512x512',
-        type: 'image/png',
-      },
-    ],
-  }
+    background_color: '#f4f6f5',
+    theme_color: '#ffffff',
+    categories: ['business', 'productivity'],
+    icons,
+    shortcuts: [{ name: 'Tasks', url: '/dashboard' }, { name: 'Record an expense', url: '/accounts?create=1' }, { name: 'Ask the assistant', url: '/assistant' }]
+  };
 }
