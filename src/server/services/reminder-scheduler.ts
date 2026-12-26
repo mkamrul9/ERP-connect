@@ -168,8 +168,9 @@ export const runReminderCycle = async () => {
     const isEnabled = enabledRow?.value === 'true';
     const timeoutMins = parseInt(timeoutRow?.value || '40', 10);
     if (isEnabled) {
-      const cutoffIso = new Date(Date.now() - timeoutMins * 60 * 1000).toISOString();
-      const expiredSessions = (await dbAll(`SELECT a.member_id, a.last_seen, m.name FROM active_sessions a JOIN members m ON a.member_id = m.id WHERE a.is_wifi = 1 AND a.last_seen < ?`, [cutoffIso])) as any[];
+      const cutoff = Date.now() - timeoutMins * 60 * 1000;
+      // Compared as times, not in SQL: SQLite stores last_seen as text in another format than ISO.
+      const expiredSessions = ((await dbAll(`SELECT a.member_id, a.last_seen, m.name FROM active_sessions a JOIN members m ON a.member_id = m.id WHERE a.is_wifi = 1`)) as any[]).filter(session => parseDbDate(session.last_seen).getTime() < cutoff);
       for (const s of expiredSessions) {
         const today = workspaceDate();
         const recent = await dbAll(`SELECT action_type, timestamp FROM attendance WHERE member_id = ? ORDER BY id DESC LIMIT 6`, [s.member_id]);

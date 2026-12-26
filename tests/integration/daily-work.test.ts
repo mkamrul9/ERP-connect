@@ -43,3 +43,16 @@ test('signing out clears the session cookie', async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get('set-cookie') || '', /^token=;/);
 });
+test('automatic check-out waits for the chosen time without contact', async () => {
+  for (const [key, value] of [['wifi_auto_attendance_enabled', 'true'], ['auto_checkout_timeout_minutes', '10']]) await database.dbRun('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, value]);
+  await workspace.addMember({ id: 910 });
+  await database.dbRun("INSERT INTO attendance (member_id, action_type, timestamp) VALUES (910, 'IN', ?)", [new Date().toISOString()]);
+  const checkedOut = async () => Boolean(await database.dbGet("SELECT id FROM attendance WHERE member_id = 910 AND action_type = 'OUT'"));
+  // Written the way the check-in routes write it, which is not ISO format in SQLite.
+  await database.dbRun('INSERT INTO active_sessions (member_id, last_seen, is_wifi) VALUES (910, CURRENT_TIMESTAMP, 1)');
+  await database.tenantStorage.run(1, runReminderCycle);
+  assert.equal(await checkedOut(), false);
+  await database.dbRun("UPDATE active_sessions SET last_seen = datetime('now', '-11 minutes') WHERE member_id = 910");
+  await database.tenantStorage.run(1, runReminderCycle);
+  assert.equal(await checkedOut(), true);
+});
