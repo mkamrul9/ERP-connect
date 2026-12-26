@@ -4,6 +4,7 @@ services:
     env: node
     buildCommand: npm install && npm run build
     startCommand: npm run start
+    # Render only attaches disks on paid plans. On the free plan the database is lost at each restart.
     plan: free
     disk:
       name: sqlite-data

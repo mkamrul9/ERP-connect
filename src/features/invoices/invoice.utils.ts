@@ -1,0 +1,1 @@
+export const stateTone = (state: string) => ({ PAID: 'positive', ACCEPTED: 'positive', OVERDUE: 'negative', DECLINED: 'negative', PARTIAL: 'warning', EXPIRED: 'warning', SENT: 'neutral' })[state] || '';

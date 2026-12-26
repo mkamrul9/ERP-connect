@@ -1,9 +1,10 @@
 # ERP-connect ERP — Feature Specification
 
-> **Purpose:** This is the living specification document for the ERP-connect ERP System.
-> It documents every feature, screen, API endpoint, and data model that has been **implemented and is currently working** in production.
-> Every developer or AI agent working on this codebase must read this file before making changes.
-> **Update this file every time a new feature is added, modified, or removed.**
+> **Historical specification:** This August 2026 snapshot describes the earlier
+> implementation. File paths and some feature claims are outdated. Use
+> [README.md](README.md), [architecture.md](docs/architecture.md), and the current
+> source and tests for supported behavior. Workflow rules are drafts, customer
+> records and assets now persist, and `/chat` hosts the workspace guide.
 
 ---
 

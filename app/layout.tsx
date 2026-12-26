@@ -1,54 +1,23 @@
-/**
- * Root Layout Component
- * 
- * Provides the global HTML structure, font (Inter), and layout wrapper.
- * Includes the Sidebar navigation and sets up the main content area.
- * Designed for responsive viewports (Web & Mobile).
- */
-import './globals.css';
-import { Inter } from 'next/font/google';
-import { AuthProvider } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
-import AuthGuard from './components/AuthGuard';
-
-const inter = Inter({ subsets: ['latin'] });
-
+/** Root document: fonts, global styles, and the providers every page relies on. */
+import type { ReactNode } from 'react';
 import type { Metadata, Viewport } from 'next';
-
+import { Inter } from 'next/font/google';
+import '@/styles/base.css';
+import '@/styles/workspace.css';
+import '@/styles/readability.css';
+import '@/styles/shell.css';
+import AuthenticatedLayout from '@/components/layout/AuthenticatedLayout';
+import { AuthProvider } from '@/providers/AuthProvider';
+import { DisplayPreferencesProvider } from '@/providers/DisplayPreferencesProvider';
+import { ThemeProvider, themeScript } from '@/providers/ThemeProvider';
+const inter = Inter({ subsets: ['latin'] });
 export const metadata: Metadata = {
   title: 'ERP-connect',
-  description: 'ERP-connect — Modern Enterprise Resource Planning Platform',
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'ERP-connect',
-  },
+  description: 'Tasks, people, customers, invoices and expenses for your company.',
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'ERP-connect' },
+  formatDetection: { telephone: false }
 };
-
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: 'var(--bg)',
-};
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en" data-theme="dark">
-      <body className={inter.className}>
-        <AuthProvider>
-          <ThemeProvider>
-            <AuthGuard>
-              {children}
-            </AuthGuard>
-          </ThemeProvider>
-        </AuthProvider>
-      </body>
-    </html>
-  );
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#ffffff' };
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return <html lang="en" data-theme="light" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head><body className={inter.className}><AuthProvider><ThemeProvider><DisplayPreferencesProvider><AuthenticatedLayout>{children}</AuthenticatedLayout></DisplayPreferencesProvider></ThemeProvider></AuthProvider></body></html>;
 }
